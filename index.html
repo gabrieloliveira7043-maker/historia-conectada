@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>História Conectada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0E0C18;
+    --bg2: #161320;
+    --bg3: #1E1A2E;
+    --surface: #231F35;
+    --surface2: #2C2840;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --accent: #A78BFA;
+    --accent2: #7C3AED;
+    --accent-dim: rgba(167,139,250,0.12);
+    --gold: #E9C46A;
+    --teal: #4ECDC4;
+    --coral: #FF6B6B;
+    --text: #F0EDF8;
+    --text2: #A09BBB;
+    --text3: #635E7A;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Layout */
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    padding: 48px 24px 0;
+    position: relative;
+  }
+
+  .header-glow {
+    position: absolute;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { width: 18px; height: 18px; }
+
+  .logo-name {
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--text);
+    letter-spacing: 0.2px;
+  }
+
+  .logo-name span {
+    color: var(--accent);
+  }
+
+  .header-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .header-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .header-sub {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.6;
+    font-weight: 300;
+    margin-bottom: 28px;
+  }
+
+  /* Search */
+  .search-wrap {
+    padding: 0 24px;
+    margin-bottom: 16px;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 4px 4px 4px 16px;
+    gap: 8px;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(167,139,250,0.1);
+  }
+
+  .search-box svg { color: var(--text3); flex-shrink: 0; }
+
+  .search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 10px 0;
+  }
+
+  .search-box input::placeholder { color: var(--text3); }
+
+  .search-btn {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .search-btn:hover { opacity: 0.9; }
+  .search-btn:active { transform: scale(0.97); }
+
+  /* Chips */
+  .chips-wrap {
+    padding: 0 24px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chips-wrap::-webkit-scrollbar { display: none; }
+
+  .chips-inner {
+    display: flex;
+    gap: 8px;
+    width: max-content;
+  }
+
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 400;
+    padding: 6px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .chip:hover { border-color: var(--border2); color: var(--text); }
+
+  .chip.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Content */
+  .content {
+    flex: 1;
+    padding: 0 16px 100px;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .empty-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--surface);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    border: 1px solid var(--border);
+  }
+
+  .empty-icon svg { width: 28px; height: 28px; color: var(--text3); }
+
+  .empty h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--text2);
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+
+  .empty p {
+    font-size: 13px;
+    color: var(--text3);
+    line-height: 1.6;
+    max-width: 260px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  /* Event card (summary) */
+  .event-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideUp 0.3s ease;
+  }
+
+  .event-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--accent-dim);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .event-icon svg { width: 20px; height: 20px; color: var(--accent); }
+
+  .event-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .event-period {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* Timeline */
+  .timeline-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    animation: slideUp 0.35s ease;
+  }
+
+  .timeline-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .tl-yr { font-size: 11px; font-weight: 500; color: var(--accent); min-width: 32px; }
+  .tl-yr.right { text-align: right; }
+
+  .tl-track {
+    flex: 1;
+    height: 2px;
+    background: var(--border2);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .tl-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    top: -3px;
+    transform: translateX(-50%);
+  }
+
+  .tl-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tl-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+
+  .tl-item strong { color: var(--accent); font-weight: 500; }
+
+  /* Section label */
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 4px;
+    margin: 20px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Result card */
+  .rcard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    animation: slideUp 0.3s ease both;
+  }
+
+  .rcard:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+
+  .rcard-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rcard-icon svg { width: 16px; height: 16px; }
+
+  .icon-lit { background: rgba(167,139,250,0.15); }
+  .icon-lit svg { color: var(--accent); }
+  .icon-mov { background: rgba(78,205,196,0.15); }
+  .icon-mov svg { color: var(--teal); }
+  .icon-phi { background: rgba(233,196,106,0.15); }
+  .icon-phi svg { color: var(--gold); }
+  .icon-soc { background: rgba(255,107,107,0.15); }
+  .icon-soc svg { color: var(--coral); }
+
+  .rcard-body { flex: 1; min-width: 0; }
+
+  .rcard-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
+    margin-bottom: 3px;
+  }
+
+  .rcard-meta {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 5px;
+  }
+
+  .rcard-note {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  .rcard-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .tag-lit { background: rgba(167,139,250,0.12); color: var(--accent); }
+  .tag-mov { background: rgba(78,205,196,0.12); color: var(--teal); }
+  .tag-phi { background: rgba(233,196,106,0.12); color: var(--gold); }
+  .tag-soc { background: rgba(255,107,107,0.12); color: var(--coral); }
+
+  /* Navbar */
+  .navbar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: rgba(14, 12, 24, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 12px;
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 4px 0;
+    transition: color 0.15s;
+  }
+
+  .nav-item svg { width: 20px; height: 20px; }
+  .nav-item.active { color: var(--accent); }
+
+  /* Loading */
+  .loading {
+    text-align: center;
+    padding: 48px 20px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .dots {
+    display: inline-flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 0.8s ease-in-out infinite;
+  }
+
+  .dots span:nth-child(2) { animation-delay: 0.15s; }
+  .dots span:nth-child(3) { animation-delay: 0.3s; }
+
+  .loading p {
+    font-size: 13px;
+    color: var(--text3);
+    font-weight: 300;
+  }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,80%,100% { transform: scale(0.5); opacity: 0.3; } 40% { transform: scale(1); opacity: 1; } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-glow"></div>
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#fff">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span class="logo-name">História <span>Conectada</span></span>
+    </div>
+    <h1 class="header-title">Explore a <em>teia</em> do tempo</h1>
+    <p class="header-sub">Digite um fato histórico e descubra suas conexões com literatura, filosofia e cultura.</p>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="queryInput" placeholder="Ex: Revolução Francesa, 1789..." />
+      <button class="search-btn" id="searchBtn">Conectar</button>
+    </div>
+  </div>
+
+  <!-- Chips -->
+  <div class="chips-wrap">
+    <div class="chips-inner">
+      <div class="chip" data-query="Revolução Francesa">Revolução Francesa</div>
+      <div class="chip" data-query="Abolição da escravatura no Brasil">Abolição BR</div>
+      <div class="chip" data-query="Segunda Guerra Mundial">2ª Guerra</div>
+      <div class="chip" data-query="Semana de Arte Moderna 1922">Semana 1922</div>
+      <div class="chip" data-query="Renascimento italiano">Renascimento</div>
+    </div>
+  </div>
+
+  <!-- Content area -->
+  <div class="content" id="contentArea">
+    <div class="empty">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <h3>Escolha um evento</h3>
+      <p>Selecione uma sugestão acima ou digite qualquer fato histórico para ver suas conexões culturais e literárias.</p>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Explorar
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+      Linha do tempo
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Biblioteca
+    </div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      Salvos
+    </div>
+  </nav>
+</div>
+
+<script>
+const DATA = {
+  "Revolução Francesa": {
+    period: "1789 – 1799",
+    timeline: [
+      { year: "1789", label: "Queda da Bastilha", pos: 5 },
+      { year: "1791", label: "Constituição", pos: 35 },
+      { year: "1793", label: "Execução de Luís XVI", pos: 62 },
+      { year: "1799", label: "Golpe de Napoleão", pos: 90 }
+    ],
+    literatura: [
+      { title: "Os Miseráveis", meta: "Victor Hugo, 1862", note: "Retrata as tensões sociais e políticas herdadas da Revolução na França do século XIX." },
+      { title: "Um Conto de Duas Cidades", meta: "Charles Dickens, 1859", note: "Narrativa ambientada diretamente no período do Terror revolucionário." },
+      { title: "A Declaração dos Direitos do Homem", meta: "Assembleia Nacional, 1789", note: "Documento fundador dos ideais iluministas com forte dimensão literária e filosófica." }
+    ],
+    movimentos: [
+      { title: "Romantismo", note: "Surgiu como reação ao racionalismo iluminista e aos traumas da Revolução.", date: "1780 – 1850" },
+      { title: "Iluminismo literário", note: "Voltaire, Rousseau e Montesquieu pavimentaram o caminho intelectual da Revolução.", date: "1715 – 1789" }
+    ],
+    filosofia: [
+      { title: "Contrato Social — Rousseau", note: "Influência direta na legitimação da soberania popular e do poder constituinte." },
+      { title: "Espírito das Leis — Montesquieu", note: "Base para a teoria da separação dos poderes adotada pelos revolucionários." }
+    ],
+    social: [
+      { title: "Ascensão da burguesia", note: "A classe média se torna protagonista política pela primeira vez na história moderna." },
+      { title: "Abolição do feudalismo", note: "Fim dos privilégios nobiliárquicos e da servidão em toda a França." }
+    ]
+  },
+  "Abolição da escravatura no Brasil": {
+    period: "1888",
+    timeline: [
+      { year: "1871", label: "Lei do Ventre Livre", pos: 10 },
+      { year: "1885", label: "Lei dos Sexagenários", pos: 40 },
+      { year: "1888", label: "Lei Áurea", pos: 68 },
+      { year: "1889", label: "Proclamação da República", pos: 90 }
+    ],
+    literatura: [
+      { title: "O Cortiço", meta: "Aluísio Azevedo, 1890", note: "Retrata o mundo urbano pós-abolição e as contradições sociais do período." },
+      { title: "Quincas Borba", meta: "Machado de Assis, 1891", note: "Critica veladamente a elite que resistiu à abolição e se beneficiou da escravidão." },
+      { title: "O Navio Negreiro", meta: "Castro Alves, 1880", note: "Poema abolicionista que antecedeu e impulsionou politicamente o movimento." }
+    ],
+    movimentos: [
+      { title: "Naturalismo brasileiro", note: "Expôs as mazelas sociais da escravidão e da pobreza urbana com rigor científico.", date: "1880 – 1900" },
+      { title: "Abolicionismo", note: "Movimento político-social que pressionou pela Lei Áurea durante duas décadas.", date: "1870 – 1888" }
+    ],
+    filosofia: [
+      { title: "Positivismo — Comte", note: "Influenciou intelectuais brasileiros na defesa da modernização e da abolição." },
+      { title: "Liberalismo clássico", note: "Base filosófica dos abolicionistas que argumentavam pela liberdade individual universal." }
+    ],
+    social: [
+      { title: "Crise da monarquia", note: "A resistência à abolição acelerou a queda de D. Pedro II em novembro de 1889." },
+      { title: "Urbanização e periferias", note: "Ex-escravizados migraram para centros urbanos, formando as primeiras periferias brasileiras." }
+    ]
+  },
+  "Segunda Guerra Mundial": {
+    period: "1939 – 1945",
+    timeline: [
+      { year: "1939", label: "Invasão da Polônia", pos: 5 },
+      { year: "1941", label: "Entrada dos EUA", pos: 33 },
+      { year: "1944", label: "Dia D", pos: 66 },
+      { year: "1945", label: "Rendição do Eixo", pos: 90 }
+    ],
+    literatura: [
+      { title: "O Diário de Anne Frank", meta: "Anne Frank, publicado 1947", note: "Testemunho íntimo e perturbador da perseguição nazista aos judeus europeus." },
+      { title: "1984", meta: "George Orwell, 1949", note: "Distopia inspirada diretamente nos regimes totalitários que produziram a guerra." },
+      { title: "Catch-22", meta: "Joseph Heller, 1961", note: "Sátira ao absurdo da burocracia militar e da lógica destrutiva da guerra." }
+    ],
+    movimentos: [
+      { title: "Existencialismo", note: "Sartre e Camus responderam ao niilismo e à morte em massa com filosofia do ser.", date: "1940 – 1960" },
+      { title: "Literatura do trauma", note: "Surgimento de gêneros narrativos centrados em sobrevivência, testemunho e memória.", date: "1945 – 1970" }
+    ],
+    filosofia: [
+      { title: "Dialética do Esclarecimento — Adorno & Horkheimer", note: "Questiona como a razão moderna produziu a barbárie nazista e os campos de extermínio." },
+      { title: "O Ser e o Nada — Sartre", note: "Existencialismo como resposta ao absurdo da guerra, da ocupação e da colaboração." }
+    ],
+    social: [
+      { title: "Início da Guerra Fria", note: "A polarização EUA-URSS definiu a geopolítica mundial pelos 45 anos seguintes." },
+      { title: "Descolonização africana e asiática", note: "A guerra enfraqueceu as potências europeias e acelerou os movimentos de independência." }
+    ]
+  },
+  "Semana de Arte Moderna 1922": {
+    period: "Fevereiro de 1922, São Paulo",
+    timeline: [
+      { year: "1922", label: "Semana de Arte Moderna", pos: 8 },
+      { year: "1924", label: "Manifesto Pau-Brasil", pos: 35 },
+      { year: "1928", label: "Manifesto Antropófago", pos: 62 },
+      { year: "1930", label: "Revolução de 30", pos: 88 }
+    ],
+    literatura: [
+      { title: "Macunaíma", meta: "Mário de Andrade, 1928", note: "Síntese do projeto modernista de construir uma identidade cultural genuinamente brasileira." },
+      { title: "Memórias Sentimentais de João Miramar", meta: "Oswald de Andrade, 1924", note: "Fragmentação narrativa que rompe com a linearidade da prosa realista e parnasiana." },
+      { title: "Pau-Brasil", meta: "Oswald de Andrade, 1925", note: "Manifesto poético pela valorização da cultura popular e da língua falada no Brasil." }
+    ],
+    movimentos: [
+      { title: "Modernismo brasileiro", note: "Ruptura com o parnasianismo e busca por uma identidade cultural própria e decolonial.", date: "1922 – 1945" },
+      { title: "Antropofagia cultural", note: "Proposta de 'devorar' influências estrangeiras e reelaborá-las com brasilidade radical.", date: "1928 – 1930" }
+    ],
+    filosofia: [
+      { title: "Nacionalismo cultural", note: "Debate central sobre o que é genuinamente brasileiro em contraposição ao eurocentrismo dominante." },
+      { title: "Primitivismo estético", note: "Valorização da arte indígena, africana e popular como base para a modernidade brasileira." }
+    ],
+    social: [
+      { title: "Tensão oligárquica", note: "A Semana reflete o questionamento da elite cafeeira que dominava a política e a cultura nacional." },
+      { title: "Urbanização de São Paulo", note: "A industrialização criou um novo público urbano receptivo à ruptura cultural proposta pelos modernistas." }
+    ]
+  },
+  "Renascimento italiano": {
+    period: "Séc. XIV – XVI",
+    timeline: [
+      { year: "1321", label: "Morte de Dante", pos: 5 },
+      { year: "1440", label: "Apogeu dos Médici", pos: 35 },
+      { year: "1513", label: "O Príncipe publicado", pos: 65 },
+      { year: "1564", label: "Morte de Michelângelo", pos: 90 }
+    ],
+    literatura: [
+      { title: "A Divina Comédia", meta: "Dante Alighieri, c. 1320", note: "Marco de transição entre o pensamento medieval e o humanismo renascentista emergente." },
+      { title: "O Príncipe", meta: "Maquiavel, 1513", note: "Fundador do pensamento político moderno, separando radicalmente ética de poder." },
+      { title: "Decamerão", meta: "Boccaccio, 1353", note: "Narrativa secular que celebra o homem, o prazer terreno e a inteligência humana." }
+    ],
+    movimentos: [
+      { title: "Humanismo", note: "Colocou o homem no centro do conhecimento, em oposição ao teocentrismo medieval.", date: "1350 – 1550" },
+      { title: "Neoplatonismo florentino", note: "Síntese entre filosofia grega e espiritualidade cristã, patrocinada pelos Médici.", date: "1450 – 1500" }
+    ],
+    filosofia: [
+      { title: "De Dignitate Hominis — Pico della Mirandola", note: "Manifesto do humanismo: o homem como ser capaz de se autodeterminar livremente." },
+      { title: "Utopia — Thomas More, 1516", note: "Visão de uma sociedade ideal, diretamente influenciada pelo humanismo renascentista." }
+    ],
+    social: [
+      { title: "Mecenato dos Médici", note: "Família bancária florentina financiou artistas e filósofos, criando o primeiro mercado de arte moderno." },
+      { title: "Invenção da imprensa", note: "Gutenberg (1450) democratizou o acesso ao conhecimento renascentista por toda a Europa." }
+    ]
+  }
+};
+
+const svgBook = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`;
+const svgPalette = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.477-1.125-.29-.289-.438-.652-.438-1.042a1.8 1.8 0 0 1 1.8-1.8h2.167C16.38 16.345 18 14.672 18 12.6 18 6.857 15.523 2 12 2z"/></svg>`;
+const svgBrain = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.46 2.5 2.5 0 0 1-1.04-4.79A3 3 0 0 1 3 11c0-1.13.4-2.16 1.06-2.96a2.5 2.5 0 0 1 3.46-3.5A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.46 2.5 2.5 0 0 0 1.04-4.79A3 3 0 0 0 21 11c0-1.13-.4-2.16-1.06-2.96a2.5 2.5 0 0 0-3.46-3.5A2.5 2.5 0 0 0 14.5 2z"/></svg>`;
+const svgUsers = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+const svgCal = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+
+function rcard(iconHtml, iconClass, tagClass, tagLabel, title, meta, note, delay) {
+  return `<div class="rcard" style="animation-delay:${delay}ms">
+    <div class="rcard-icon ${iconClass}">${iconHtml}</div>
+    <div class="rcard-body">
+      <div class="rcard-title">${title}</div>
+      ${meta ? `<div class="rcard-meta">${meta}</div>` : ''}
+      <div class="rcard-note">${note}</div>
+      <span class="rcard-tag ${tagClass}">${tagLabel}</span>
+    </div>
+  </div>`;
+}
+
+function render(query) {
+  const area = document.getElementById('contentArea');
+  const d = DATA[query];
+
+  if (!d) {
+    area.innerHTML = `<div class="empty"><div class="empty-icon">${svgBook}</div><h3>Sem resultados</h3><p>Não encontramos conexões para "${query}". Tente um dos eventos sugeridos acima.</p></div>`;
+    return;
+  }
+
+  let html = '';
+
+  // Event summary card
+  html += `<div class="event-card">
+    <div class="event-icon">${svgCal}</div>
+    <div>
+      <div class="event-title">${query}</div>
+      <div class="event-period">${d.period}</div>
+    </div>
+  </div>`;
+
+  // Timeline
+  html += `<div class="timeline-section">
+    <div class="timeline-bar">
+      <span class="tl-yr">${d.timeline[0].year}</span>
+      <div class="tl-track">`;
+  d.timeline.forEach(t => { html += `<div class="tl-dot" style="left:${t.pos}%" title="${t.label}"></div>`; });
+  html += `</div><span class="tl-yr right">${d.timeline[d.timeline.length-1].year}</span></div><div class="tl-dots">`;
+  d.timeline.forEach(t => { html += `<div class="tl-item"><strong>${t.year}</strong> ${t.label}</div>`; });
+  html += `</div></div>`;
+
+  // Literatura
+  html += `<div class="section-label">Literatura relacionada</div>`;
+  d.literatura.forEach((it, i) => { html += rcard(svgBook, 'icon-lit', 'tag-lit', 'Literatura', it.title, it.meta, it.note, 50 + i * 40); });
+
+  // Movimentos
+  html += `<div class="section-label">Movimentos culturais</div>`;
+  d.movimentos.forEach((it, i) => {
+    html += rcard(svgPalette, 'icon-mov', 'tag-mov', 'Movimento', it.title, it.date || '', it.note, 100 + i * 40);
+  });
+
+  // Filosofia
+  html += `<div class="section-label">Filosofia & pensamento</div>`;
+  d.filosofia.forEach((it, i) => { html += rcard(svgBrain, 'icon-phi', 'tag-phi', 'Filosofia', it.title, '', it.note, 150 + i * 40); });
+
+  // Social
+  html += `<div class="section-label">Transformações sociais</div>`;
+  d.social.forEach((it, i) => { html += rcard(svgUsers, 'icon-soc', 'tag-soc', 'Social', it.title, '', it.note, 200 + i * 40); });
+
+  html += `<div style="height:8px"></div>`;
+  area.innerHTML = html;
+  area.scrollTop = 0;
+}
+
+function setChip(query) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.query === query));
+}
+
+function search(query) {
+  if (!query) return;
+  document.getElementById('queryInput').value = query;
+  setChip(query);
+  const area = document.getElementById('contentArea');
+  area.innerHTML = `<div class="loading"><div class="dots"><span></span><span></span><span></span></div><p>Conectando fatos históricos...</p></div>`;
+  setTimeout(() => render(query), 650);
+}
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => search(chip.dataset.query));
+});
+
+document.getElementById('searchBtn').addEventListener('click', () => {
+  search(document.getElementById('queryInput').value.trim());
+});
+
+document.getElementById('queryInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') search(e.target.value.trim());
+});
+</script>
+</body>
+</html>
